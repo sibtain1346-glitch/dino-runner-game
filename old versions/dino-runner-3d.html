@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Dino Dash — Runner Game</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+:root{--bg:#101827;--panel:#182438;--panel2:#202f46;--line:#31445f;--muted:#9aabc2;--text:#f4f7fb;--lime:#b9f36b;--cyan:#70e1d1;--pink:#ff8d9b}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:'Nunito',system-ui,sans-serif;background:radial-gradient(circle at 12% 10%,#253b54 0,transparent 34%),radial-gradient(circle at 90% 85%,#26354d 0,transparent 30%),var(--bg);color:var(--text)}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;overflow-x:hidden}
+button{font:inherit}
+.app{width:min(100%,1000px);background:linear-gradient(145deg,rgba(28,43,64,.97),rgba(19,31,48,.98));border:1px solid rgba(158,185,218,.2);border-radius:28px;padding:clamp(18px,3vw,32px);box-shadow:0 28px 80px #0005}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand-icon{width:52px;height:52px;display:grid;place-items:center;border-radius:17px;background:linear-gradient(145deg,#d2ff8b,#7cce75);font-size:28px;box-shadow:0 8px 22px #a6ec7140}
+.eyebrow{font-size:10px;letter-spacing:2.5px;font-weight:900;color:var(--cyan);text-transform:uppercase}
+h1{font-size:clamp(25px,4vw,35px);line-height:1.05;margin:3px 0 0;font-weight:900;letter-spacing:-1px}
+.top-actions{display:flex;gap:9px;align-items:center}
+.icon-btn{width:42px;height:42px;border:1px solid var(--line);border-radius:13px;background:#24334b;color:#e6edf7;cursor:pointer;font-size:17px;transition:.18s}
+.icon-btn:hover{transform:translateY(-2px);background:#30445f}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat{background:rgba(35,51,75,.85);border:1px solid rgba(142,169,200,.13);border-radius:15px;padding:12px 15px;min-width:0}
+.stat-label{font-size:10px;letter-spacing:1.5px;color:var(--muted);font-weight:900;text-transform:uppercase}
+.stat-value{font-size:25px;font-weight:900;margin-top:1px;font-variant-numeric:tabular-nums}
+.game-frame{position:relative;overflow:hidden;border:1px solid #52647c;border-radius:20px;background:#dff3dc;box-shadow:inset 0 2px 8px #fff8,0 15px 35px #0003;touch-action:pan-y}
+#game{position:relative;z-index:0;display:block;width:100%;height:auto;aspect-ratio:900/330;cursor:pointer;touch-action:pan-y}
+.three-layer{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.three-layer canvas{display:block!important;width:100%!important;height:100%!important;aspect-ratio:auto!important;pointer-events:none}
+.model-status{position:absolute;right:12px;bottom:10px;z-index:3;padding:6px 10px;border:1px solid rgba(47,83,65,.2);border-radius:999px;background:rgba(18,38,31,.75);color:#f1fff0;font-size:10px;font-weight:800;letter-spacing:.3px;backdrop-filter:blur(5px);pointer-events:none;transition:opacity .2s}
+.model-status.hidden{opacity:0}
+.overlay{z-index:5}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;background:rgba(14,26,38,.22);backdrop-filter:blur(2px);transition:opacity .2s}
+.overlay.hidden{opacity:0;pointer-events:none}
+.overlay-card{width:min(90%,390px);padding:22px 24px;background:rgba(18,31,47,.91);border:1px solid rgba(255,255,255,.17);border-radius:20px;box-shadow:0 18px 50px #0004}
+.overlay-emoji{font-size:38px;margin-bottom:5px}
+.overlay-card h2{font-size:25px;margin:0 0 5px;font-weight:900}
+.overlay-card p{font-size:13px;line-height:1.5;color:#bdcadd;margin:0 0 16px}
+.primary{border:0;border-radius:13px;padding:12px 24px;background:linear-gradient(100deg,#c6fa7b,#8cdd82);color:#152332;font-weight:900;cursor:pointer;box-shadow:0 7px 20px #9fe77c35;transition:.18s}
+.primary:hover{transform:translateY(-2px);filter:brightness(1.04)}
+.controls-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:16px;flex-wrap:wrap}
+.help{font-size:12px;color:var(--muted);line-height:1.6}
+.help strong{color:#eaf3ff}
+.mobile-controls{display:flex;gap:9px}
+.control-btn{min-width:78px;border:1px solid #405571;border-radius:13px;background:#263852;color:#f2f6fb;padding:11px 15px;font-weight:900;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action: manipulation}
+.control-btn:active{transform:scale(.96);background:#3b526f}
+.control-btn.jump{background:#b9f36b;border-color:#b9f36b;color:#182638}
+.footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:20px;padding-top:16px;border-top:1px solid rgba(143,168,198,.13);color:#8295af;font-size:11px}
+.footer span:last-child{color:#9eb1c9}
+@media(max-width:600px){body{padding:12px}.app{border-radius:21px;padding:16px}.top{margin-bottom:16px}.brand-icon{width:44px;height:44px;font-size:24px;border-radius:14px}.stats{gap:7px}.stat{padding:10px}.stat-value{font-size:21px}.stat-label{font-size:9px}.controls-row{justify-content:center}.help{text-align:center;width:100%}.mobile-controls{width:100%}.control-btn{flex:1}.footer{justify-content:center;text-align:center}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">🦖</div>
+      <div><div class="eyebrow">Endless arcade adventure</div><h1>Dino Dash</h1></div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="Toggle sound" title="Toggle sound">♪</button>
+      <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause game" title="Pause">Ⅱ</button>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Game statistics">
+    <div class="stat"><div class="stat-label">Score</div><div class="stat-value" id="score">00000</div></div>
+    <div class="stat"><div class="stat-label">Best run</div><div class="stat-value" id="best">00000</div></div>
+    <div class="stat"><div class="stat-label">Speed</div><div class="stat-value" id="speed">1.0×</div></div>
+  </section>
+
+  <section class="game-frame" id="gameFrame" aria-label="Dino Dash game area">
+    <canvas id="game" width="900" height="330" aria-label="Dinosaur runner game. Press Space or tap to jump; press Down to duck."></canvas>
+    <div class="three-layer" id="threeLayer" aria-hidden="true"></div>
+    <div class="model-status" id="modelStatus">Loading 3D T-Rex…</div>
+    <div class="overlay" id="overlay">
+      <div class="overlay-card">
+        <div class="overlay-emoji" id="overlayEmoji">🦖</div>
+        <h2 id="overlayTitle">Ready, runner?</h2>
+        <p id="overlayText">Run with a fully 3D animated T-Rex. Jump over cacti, duck beneath flying obstacles, and see how far you can go.</p>
+        <button class="primary" id="startBtn" type="button">Start running</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="controls-row">
+    <div class="help"><strong>Space / ↑ / W</strong> to jump &nbsp;·&nbsp; <strong>↓ / S</strong> to duck<br>On mobile, tap the game to jump or use the buttons.</div>
+    <div class="mobile-controls">
+      <button class="control-btn" id="duckBtn" type="button">↓ Duck</button>
+      <button class="control-btn jump" id="jumpBtn" type="button">↑ Jump</button>
+    </div>
+  </div>
+
+  <footer class="footer"><span>Keep moving. Beat your best. 🏁</span><span>3D T-Rex model: Gobkit · CC0</span></footer>
+</main>
+
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const $ = id => document.getElementById(id);
+  const scoreEl = $('score'), bestEl = $('best'), speedEl = $('speed');
+  const overlay = $('overlay'), overlayTitle = $('overlayTitle'), overlayText = $('overlayText'), overlayEmoji = $('overlayEmoji'), startBtn = $('startBtn');
+  const W = 900, H = 330, groundY = 270;
+  const format = n => String(Math.floor(n)).padStart(5, '0');
+  const rand = (a,b) => a + Math.random() * (b-a);
+
+  // Storage can be disabled in private browsing or restricted file contexts.
+  function loadBest() {
+    try { return Math.max(0, Number(localStorage.getItem('dinoDashBest')) || 0); }
+    catch (error) { return 0; }
+  }
+  function saveBest(value) {
+    try { localStorage.setItem('dinoDashBest', String(value)); }
+    catch (error) { /* The game remains playable without saved scores. */ }
+  }
+
+  let state = 'ready', lastTime = 0, elapsed = 0, score = 0, speed = 330, spawnTimer = 0, groundOffset = 0, clouds = [], obstacles = [], particles = [];
+  let soundOn = false, audioCtx = null, ducking = false;
+  let best = loadBest();
+  bestEl.textContent = format(best);
+
+  const dino = { x: 96, y: groundY, vy: 0, w: 78, h: 98, onGround: true, leg: 0, invuln: 0 };
+  const gravity = 1900, jumpPower = 690;
+
+  function initClouds(){
+    clouds = Array.from({length:5}, (_,i)=>({x:rand(0,W),y:rand(35,135),s:rand(.65,1.25),v:rand(12,25)}));
+  }
+  initClouds();
+
+  function showOverlay(title, text, emoji, button){
+    overlayTitle.textContent = title; overlayText.textContent = text; overlayEmoji.textContent = emoji; startBtn.textContent = button; overlay.classList.remove('hidden');
+  }
+  function hideOverlay(){ overlay.classList.add('hidden'); }
+
+  function tone(freq=440, duration=.08, type='sine', volume=.035){
+    if(!soundOn) return;
+    try{
+      audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+      if(audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = type; osc.frequency.value = freq; gain.gain.setValueAtTime(volume,audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);
+      osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime+duration);
+    }catch(e){}
+  }
+
+  function resetGame(){
+    score=0; elapsed=0; speed=330; spawnTimer=.8; groundOffset=0; obstacles=[]; particles=[];
+    dino.y=groundY; dino.vy=0; dino.onGround=true; dino.leg=0; dino.invuln=0; ducking=false;
+    scoreEl.textContent=format(0); speedEl.textContent='1.0×'; initClouds();
+  }
+  function startGame(){
+    if(state==='paused') { state='running'; hideOverlay(); lastTime=performance.now(); playDinoAnimation(dino.onGround ? 'walk' : 'idle'); return; }
+    resetGame(); state='running'; hideOverlay(); lastTime=performance.now();
+    playDinoAnimation('walk');
+    tone(520,.09,'triangle');
+  }
+  function pauseGame(){
+    if(state==='running'){state='paused';playDinoAnimation('idle');showOverlay('Take a breather','Your run is paused. Jump back in whenever you are ready.','Ⅱ','Resume');}
+  }
+  function gameOver(){
+    state='over'; ducking=false; playDinoAnimation('dead'); tone(130,.3,'sawtooth',.05);
+    const final=Math.floor(score);
+    if(final>best){best=final;saveBest(best);bestEl.textContent=format(best);}
+    showOverlay('Run over!',`You scored ${format(final)} points. ${final>=best?'That is your new best!':'One more run to beat your best score.'}`,'💥','Play again');
+  }
+
+  function jump(){
+    if(state==='ready'||state==='over'){startGame();return;}
+    if(state!=='running') return;
+    if(dino.onGround){dino.vy=-jumpPower;dino.onGround=false;ducking=false;playDinoAnimation('idle');tone(390,.07,'triangle');}
+  }
+  function setDuck(value){
+    ducking = !!value && state==='running' && dino.onGround;
+    if(state==='running') playDinoAnimation(ducking ? 'walk' : (dino.onGround ? 'walk' : 'idle'));
+  }
+
+  // Real rigged 3D T-Rex (GLB) rendered in a transparent Three.js layer.
+  // The game itself remains playable if WebGL or the external asset is unavailable.
+  let THREE = null, threeRenderer = null, threeScene = null, threeCamera = null;
+  let dino3DRoot = null, dinoMixer = null, dinoActions = {}, activeDinoAction = null;
+  let modelFailed = false;
+  const modelStatus = $('modelStatus');
+  const MODEL_URL = 'https://gobkit.com/freebies/dino/Trex.glb';
+  const THREE_VIEW_HEIGHT = 4.6;
+
+  function playDinoAnimation(name){
+    const next = dinoActions[name];
+    if(!next || activeDinoAction === next) return;
+    next.reset();
+    if(activeDinoAction) activeDinoAction.crossFadeTo(next, .18, true);
+    else next.fadeIn(.18);
+    next.play();
+    activeDinoAction = next;
+  }
+
+  function resize3D(){
+    if(!threeRenderer || !threeCamera) return;
+    const host = $('threeLayer');
+    const rect = host.getBoundingClientRect();
+    if(!rect.width || !rect.height) return;
+    const aspect = rect.width / rect.height;
+    const viewWidth = THREE_VIEW_HEIGHT * aspect;
+    threeCamera.left = -viewWidth / 2;
+    threeCamera.right = viewWidth / 2;
+    threeCamera.top = THREE_VIEW_HEIGHT / 2;
+    threeCamera.bottom = -THREE_VIEW_HEIGHT / 2;
+    threeCamera.updateProjectionMatrix();
+    threeRenderer.setSize(rect.width, rect.height, false);
+  }
+
+  async function init3D(){
+    try{
+      const [threeModule, loaderModule] = await Promise.all([
+        import('three'),
+        import('three/addons/loaders/GLTFLoader.js')
+      ]);
+      THREE = threeModule;
+      const { GLTFLoader } = loaderModule;
+
+      const host = $('threeLayer');
+      threeScene = new THREE.Scene();
+      threeCamera = new THREE.OrthographicCamera(-6.3, 6.3, 2.3, -2.3, .1, 100);
+      // A level side-on camera keeps the dinosaur and the runner's ground line aligned.
+      threeCamera.position.set(0, 1.46, 10);
+      threeCamera.lookAt(0, 1.46, 0);
+
+      threeRenderer = new THREE.WebGLRenderer({ alpha:true, antialias:true, powerPreference:'high-performance' });
+      threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      threeRenderer.setClearColor(0x000000, 0);
+      threeRenderer.outputColorSpace = THREE.SRGBColorSpace;
+      threeRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+      threeRenderer.toneMappingExposure = 1.12;
+      host.appendChild(threeRenderer.domElement);
+
+      threeScene.add(new THREE.HemisphereLight(0xffffff, 0x63806a, 2.1));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 2.6);
+      keyLight.position.set(-3, 7, 7);
+      threeScene.add(keyLight);
+      const fillLight = new THREE.DirectionalLight(0xc8ffd8, 1.15);
+      fillLight.position.set(4, 2, -5);
+      threeScene.add(fillLight);
+
+      dino3DRoot = new THREE.Group();
+      threeScene.add(dino3DRoot);
+      resize3D();
+
+      const loader = new GLTFLoader();
+      loader.setCrossOrigin('anonymous');
+      loader.load(MODEL_URL, gltf => {
+        const model = gltf.scene;
+        // Gobkit's rigged dinosaur models face local +Z; rotate to face right in the runner.
+        model.rotation.y = Math.PI / 2;
+        const initialBounds = new THREE.Box3().setFromObject(model);
+        const modelHeight = Math.max(.001, initialBounds.max.y - initialBounds.min.y);
+        model.scale.setScalar(1.42 / modelHeight);
+        const fittedBounds = new THREE.Box3().setFromObject(model);
+        model.position.y -= fittedBounds.min.y;
+        const centeredBounds = new THREE.Box3().setFromObject(model);
+        model.position.x -= (centeredBounds.min.x + centeredBounds.max.x) / 2;
+        dino3DRoot.add(model);
+
+        dinoMixer = new THREE.AnimationMixer(model);
+        const findClip = name => gltf.animations.find(clip => clip.name.toLowerCase() === name);
+        ['idle','walk','dead'].forEach(name => {
+          const clip = findClip(name);
+          if(clip){
+            const action = dinoMixer.clipAction(clip);
+            if(name === 'dead'){
+              action.setLoop(THREE.LoopOnce, 1);
+              action.clampWhenFinished = true;
+            }
+            dinoActions[name] = action;
+          }
+        });
+        playDinoAnimation(state === 'running' && dino.onGround ? 'walk' : 'idle');
+        modelStatus.classList.add('hidden');
+        resize3D();
+      }, undefined, error => {
+        console.error('Could not load the 3D dinosaur model:', error);
+        modelFailed = true;
+        modelStatus.textContent = '3D model unavailable · check internet';
+      });
+    }catch(error){
+      console.error('3D renderer could not be initialized:', error);
+      modelFailed = true;
+      modelStatus.textContent = '3D unavailable · check browser support';
+    }
+  }
+
+  function render3D(dt){
+    if(!threeRenderer || !threeScene || !threeCamera) return;
+    if(dinoMixer) dinoMixer.update(dt);
+    if(dino3DRoot){
+      const viewWidth = THREE_VIEW_HEIGHT * (900 / 330);
+      dino3DRoot.position.x = ((dino.x + dino.w / 2 - 450) / 900) * viewWidth;
+      dino3DRoot.position.y = (groundY - dino.y) / 330 * THREE_VIEW_HEIGHT;
+      dino3DRoot.scale.set(1, ducking ? .72 : 1, 1);
+    }
+    threeRenderer.render(threeScene, threeCamera);
+  }
+
+  function spawnObstacle(){
+    const allowBird = score>180 && Math.random()<.28;
+    if(allowBird){
+      const y=[groundY-95,groundY-125,groundY-72][Math.floor(Math.random()*3)];
+      obstacles.push({type:'bird',x:W+30,y,w:48,h:28,phase:rand(0,6.28)});
+    }else{
+      const count=Math.random()<.23?2:1;
+      const h=rand(38,59), w=count===2?48:rand(24,33);
+      obstacles.push({type:'cactus',x:W+25,y:groundY-h,w,h,count});
+    }
+  }
+
+  function update(dt){
+    if(state!=='running') return;
+    elapsed+=dt; speed=Math.min(690,330+elapsed*9.5+score*.06);
+    score+=dt*10*(speed/330);
+    scoreEl.textContent=format(score); speedEl.textContent=(speed/330).toFixed(1)+'×';
+    groundOffset=(groundOffset+speed*dt)%42;
+    clouds.forEach(c=>{c.x-=c.v*dt;if(c.x<-100){c.x=W+rand(15,120);c.y=rand(35,135);c.s=rand(.65,1.25);}});
+    dino.leg += dt*(speed/35);
+    if(!dino.onGround){dino.vy+=gravity*dt;dino.y+=dino.vy*dt;if(dino.y>=groundY){dino.y=groundY;dino.vy=0;dino.onGround=true;}}
+    if(dino.onGround && state==='running' && !ducking) playDinoAnimation('walk');
+    if(dino.invuln>0)dino.invuln-=dt;
+    spawnTimer-=dt;
+    if(spawnTimer<=0){spawnObstacle();spawnTimer=rand(1.0,1.65)*(330/speed)+rand(0,.18);}
+    obstacles.forEach(o=>{o.x-=speed*dt;if(o.type==='bird')o.phase+=dt*9;});
+    obstacles=obstacles.filter(o=>o.x+o.w>-20);
+    const dh=ducking?54:98, dy=ducking?groundY-54:dino.y-98;
+    const dx=dino.x+13, dw=ducking?72:66;
+    for(const o of obstacles){
+      let ox=o.x+(o.type==='bird'?7:5), oy=o.y+(o.type==='bird'?5:4), ow=o.w-(o.type==='bird'?14:10), oh=o.h-(o.type==='bird'?10:7);
+      if(dx<ox+ow && dx+dw>ox && dy<oy+oh && dy+dh>oy){gameOver();break;}
+    }
+    particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=500*dt;p.life-=dt;});
+    particles=particles.filter(p=>p.life>0);
+  }
+
+  function roundedRect(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+  function drawCloud(x,y,s){
+    ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='rgba(255,255,255,.72)';
+    ctx.beginPath();ctx.arc(17,16,13,Math.PI,0);ctx.arc(34,11,18,Math.PI,0);ctx.arc(55,17,12,Math.PI,0);ctx.lineTo(67,26);ctx.lineTo(5,26);ctx.closePath();ctx.fill();ctx.restore();
+  }
+  function drawBackground(){
+    const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#e4f5de');grad.addColorStop(1,'#c9e8c6');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+    // sun
+    ctx.fillStyle='rgba(255,213,112,.65)';ctx.beginPath();ctx.arc(760,72,28,0,Math.PI*2);ctx.fill();
+    clouds.forEach(c=>drawCloud(c.x,c.y,c.s));
+    // distant rolling hills
+    ctx.fillStyle='#b7dcb2';ctx.beginPath();ctx.moveTo(0,240);for(let x=0;x<=W;x+=90)ctx.quadraticCurveTo(x+45,205+Math.sin(x*.012)*12,x+90,240);ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.fill();
+    // ground
+    ctx.fillStyle='#789f72';ctx.fillRect(0,groundY+1,W,H-groundY);
+    ctx.fillStyle='#527c5b';ctx.fillRect(0,groundY,W,4);
+    ctx.strokeStyle='rgba(241,255,225,.55)';ctx.lineWidth=2;
+    for(let x=-groundOffset;x<W;x+=42){ctx.beginPath();ctx.moveTo(x,groundY+18);ctx.lineTo(x+12,groundY+18);ctx.stroke();}
+    ctx.fillStyle='rgba(53,100,65,.35)';for(let x=12-groundOffset*.7;x<W;x+=110){ctx.fillRect(x,groundY+35,3,3);ctx.fillRect(x+12,groundY+48,2,2);}
+  }
+
+  function drawDinoShadow(){
+    const height = Math.max(0, groundY - dino.y);
+    const lift = Math.min(1, height / 125);
+    ctx.save();
+    ctx.fillStyle = `rgba(44,75,48,${.22 - lift * .11})`;
+    ctx.beginPath();
+    ctx.ellipse(dino.x + 39, groundY + 3, 34 - lift * 12, 6 - lift * 1.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawFallbackDino(){
+    if(!modelFailed) return;
+    ctx.save();
+    ctx.font = '82px system-ui, sans-serif';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('🦖', dino.x - 13, dino.y + 4);
+    ctx.restore();
+  }
+
+  function drawCactus(o){
+    const x=o.x,y=o.y,w=o.w,h=o.h;
+    ctx.save();ctx.translate(x,y);ctx.fillStyle='#347d58';
+    roundedRect(w*.34,0,w*.34,h,5,'#347d58');
+    if(o.count===2){roundedRect(0,h*.43,w*.34,h*.57,5,'#347d58');roundedRect(w*.05,h*.43,w*.48,7,4,'#347d58');roundedRect(w*.02,h*.18,7,h*.3,4,'#347d58');}
+    roundedRect(w*.17,h*.42,7,h*.27,4,'#347d58');roundedRect(w*.17,h*.4, w*.34,6,3,'#347d58');
+    roundedRect(w*.67,h*.25,7,h*.28,4,'#347d58');roundedRect(w*.5,h*.25,w*.35,6,3,'#347d58');
+    ctx.restore();
+  }
+  function drawBird(o){
+    const flap=Math.sin(o.phase)*7;
+    ctx.save();ctx.translate(o.x,o.y);ctx.fillStyle='#526f83';
+    ctx.beginPath();ctx.ellipse(24,14,20,9,0,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.moveTo(22,13);ctx.quadraticCurveTo(13,-flap,3,2);ctx.quadraticCurveTo(11,0,24,10);ctx.fill();
+    ctx.beginPath();ctx.moveTo(25,15);ctx.quadraticCurveTo(34,24+flap,45,26);ctx.quadraticCurveTo(37,16,25,12);ctx.fill();
+    ctx.fillStyle='#f8f3dc';ctx.beginPath();ctx.arc(37,10,3,0,Math.PI*2);ctx.fill();ctx.fillStyle='#283b4a';ctx.beginPath();ctx.arc(38,10,1.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#e6a64d';ctx.beginPath();ctx.moveTo(43,15);ctx.lineTo(51,18);ctx.lineTo(43,20);ctx.fill();ctx.restore();
+  }
+  function drawParticles(){particles.forEach(p=>{ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,4,4);});ctx.globalAlpha=1;}
+
+  function render(){
+    ctx.clearRect(0,0,W,H);drawBackground();
+    obstacles.forEach(o=>o.type==='bird'?drawBird(o):drawCactus(o));
+    drawDinoShadow();drawFallbackDino();drawParticles();
+    // tiny HUD hint inside playfield
+    if(state==='running'&&score<35){ctx.fillStyle='rgba(47,79,63,.58)';ctx.font='800 13px Nunito, sans-serif';ctx.fillText('JUMP TO AVOID OBSTACLES',W-225,28);}
+  }
+
+  function loop(now){
+    const dt=Math.min((now-lastTime)/1000||0,0.035);lastTime=now;
+    update(dt);render();render3D(dt);
+    raf=requestAnimationFrame(loop);
+  }
+
+  function jumpPress(e){if(e)e.preventDefault();jump();}
+  function keyDown(e){
+    if(['Space','ArrowUp','ArrowDown','KeyW','KeyS'].includes(e.code))e.preventDefault();
+    if(e.repeat && ['Space','ArrowUp','KeyW','Escape','KeyP'].includes(e.code))return;
+    if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW')jump();
+    if(e.code==='ArrowDown'||e.code==='KeyS')setDuck(true);
+    if(e.code==='Escape'||e.code==='KeyP'){if(state==='running')pauseGame();else if(state==='paused')startGame();}
+  }
+  function keyUp(e){if(e.code==='ArrowDown'||e.code==='KeyS')setDuck(false);}
+
+  window.addEventListener('keydown',keyDown,{passive:false});window.addEventListener('keyup',keyUp);
+  canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button===0)jumpPress(e);});
+  $('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump();});
+  $('duckBtn').addEventListener('pointerdown',e=>{e.preventDefault();setDuck(true);});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>$('duckBtn').addEventListener(ev,()=>setDuck(false)));
+  startBtn.addEventListener('click',startGame);
+  $('pauseBtn').addEventListener('click',()=>{if(state==='running')pauseGame();else if(state==='paused')startGame();});
+  $('soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'♫':'♪';$('soundBtn').style.color=soundOn?'#b9f36b':'#e6edf7';if(soundOn)tone(660,.08);});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='running')pauseGame();});
+  window.addEventListener('blur',()=>{if(state==='running')pauseGame();});
+  window.addEventListener('resize',resize3D);
+
+  // Start loading the animated 3D model without blocking game controls.
+  init3D();
+
+  // Start at a stable frame rate; the game loop continues for menu animation too.
+  lastTime=performance.now();raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

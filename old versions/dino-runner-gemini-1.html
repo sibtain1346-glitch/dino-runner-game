@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b1320">
+<title>Dino Dash — Premium 3D Runner</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap');
+:root{
+  --bg:#09111d;--panel:rgba(16,27,44,.78);--panel-solid:#101b2c;--line:rgba(165,198,235,.18);
+  --muted:#8fa5c2;--text:#f5f8fc;--lime:#baf46c;--cyan:#6de2d2;--amber:#ffcf6e;--pink:#ff8598
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;min-height:100%;font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  background:radial-gradient(circle at 15% 12%,#1b314b 0,transparent 40%),radial-gradient(circle at 85% 88%,#1b2b42 0,transparent 38%),var(--bg);
+  color:var(--text)
+}
+body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;overflow-x:hidden}
+button{font:inherit}
+.app{
+  width:min(100%,1060px);
+  background:linear-gradient(145deg,rgba(20,33,52,.92),rgba(11,20,34,.96));
+  border:1px solid var(--line);border-radius:30px;padding:clamp(16px,2.8vw,28px);
+  box-shadow:0 32px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter:blur(18px)
+}
+.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand-icon{
+  width:52px;height:52px;display:grid;place-items:center;border-radius:16px;
+  background:linear-gradient(145deg,#d8ff96,#68cf7e);font-size:27px;
+  box-shadow:0 10px 26px rgba(132,232,126,.32),inset 0 1px 0 rgba(255,255,255,.55)
+}
+.eyebrow{font-size:10px;letter-spacing:2.4px;font-weight:800;color:var(--cyan);text-transform:uppercase}
+h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(24px,4vw,34px);line-height:1.05;margin:2px 0 0;font-weight:700;letter-spacing:-.8px}
+.top-actions{display:flex;gap:8px;align-items:center}
+.biome-pill{
+  padding:8px 13px;border-radius:999px;border:1px solid rgba(110,226,210,.28);
+  background:rgba(16,32,48,.72);color:#d7fff8;font-size:11px;font-weight:700;
+  letter-spacing:.4px;white-space:nowrap
+}
+.icon-btn{
+  width:42px;height:42px;border:1px solid var(--line);border-radius:13px;
+  background:rgba(33,49,73,.82);color:#e6edf7;cursor:pointer;font-size:17px;
+  transition:transform .16s ease,background .16s ease,border-color .16s ease
+}
+.icon-btn:hover{transform:translateY(-2px);background:rgba(49,70,99,.92);border-color:rgba(186,244,108,.4)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-bottom:14px}
+.stat{
+  background:rgba(28,42,64,.68);border:1px solid rgba(154,185,222,.14);
+  border-radius:16px;padding:11px 15px;min-width:0;backdrop-filter:blur(8px)
+}
+.stat-label{font-size:10px;letter-spacing:1.6px;color:var(--muted);font-weight:800;text-transform:uppercase}
+.stat-value{font-family:'Space Grotesk',sans-serif;font-size:25px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.game-frame{
+  position:relative;overflow:hidden;border:1px solid rgba(160,194,230,.28);border-radius:22px;
+  background:#16283a;aspect-ratio:16/6.4;min-height:240px;
+  box-shadow:0 18px 46px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.15);
+  touch-action:pan-y;cursor:pointer
+}
+#webglHost{position:absolute;inset:0;width:100%;height:100%}
+#webglHost canvas{display:block;width:100%!important;height:100%!important}
+.vignette{
+  position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:radial-gradient(ellipse at center,transparent 58%,rgba(5,12,22,.42) 100%)
+}
+.hud-hint{
+  position:absolute;left:14px;top:12px;z-index:3;pointer-events:none;
+  padding:5px 10px;border-radius:999px;background:rgba(10,19,32,.52);
+  border:1px solid rgba(255,255,255,.14);color:#ecf8ff;font-size:10px;font-weight:700;
+  letter-spacing:.6px;backdrop-filter:blur(6px);transition:opacity .35s ease
+}
+.hud-hint.hidden{opacity:0}
+.model-status{
+  position:absolute;right:12px;bottom:10px;z-index:3;padding:5px 10px;
+  border:1px solid rgba(255,255,255,.14);border-radius:999px;
+  background:rgba(10,20,30,.64);color:#e9fff0;font-size:10px;font-weight:700;
+  letter-spacing:.3px;backdrop-filter:blur(6px);pointer-events:none;transition:opacity .3s
+}
+.model-status.hidden{opacity:0}
+.overlay{
+  position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:18px;background:rgba(7,14,24,.34);backdrop-filter:blur(4px);
+  transition:opacity .22s ease
+}
+.overlay.hidden{opacity:0;pointer-events:none}
+.overlay-card{
+  width:min(92%,410px);padding:24px 26px;background:rgba(14,24,39,.86);
+  border:1px solid rgba(255,255,255,.18);border-radius:22px;
+  box-shadow:0 24px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12)
+}
+.overlay-emoji{font-size:40px;margin-bottom:4px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.overlay-card h2{font-family:'Space Grotesk',sans-serif;font-size:26px;margin:0 0 6px;font-weight:700;letter-spacing:-.5px}
+.overlay-card p{font-size:13px;line-height:1.55;color:#bfd0e5;margin:0 0 18px}
+.primary{
+  border:0;border-radius:14px;padding:12px 26px;
+  background:linear-gradient(100deg,#c9ff7c,#78dc8a);color:#0f2030;
+  font-weight:800;font-size:14px;cursor:pointer;
+  box-shadow:0 10px 26px rgba(154,238,125,.35);transition:transform .16s ease,filter .16s ease
+}
+.primary:hover{transform:translateY(-2px);filter:brightness(1.06)}
+.controls-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:15px;flex-wrap:wrap}
+.help{font-size:12px;color:var(--muted);line-height:1.6}
+.help strong{color:#eef5ff}
+.mobile-controls{display:flex;gap:9px}
+.control-btn{
+  min-width:86px;border:1px solid rgba(150,185,220,.25);border-radius:13px;
+  background:rgba(32,48,72,.88);color:#f2f6fb;padding:11px 16px;font-weight:800;
+  cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  transition:transform .12s ease,background .12s ease
+}
+.control-btn:active{transform:scale(.96);background:#3d5678}
+.control-btn.jump{background:linear-gradient(100deg,#c2f872,#8ce386);border-color:transparent;color:#122231}
+.footer{
+  display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px;
+  padding-top:14px;border-top:1px solid rgba(143,168,198,.13);color:#7f94af;font-size:11px
+}
+.footer span:last-child{color:#a4b8d1}
+@media(max-width:640px){
+  body{padding:10px}
+  .app{border-radius:22px;padding:14px}
+  .biome-pill{display:none}
+  .game-frame{aspect-ratio:16/10;min-height:220px}
+  .stats{gap:7px}.stat{padding:9px 11px}.stat-value{font-size:20px}.stat-label{font-size:9px}
+  .controls-row{justify-content:center}.help{text-align:center;width:100%}
+  .mobile-controls{width:100%}.control-btn{flex:1}
+  .footer{justify-content:center;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">🦖</div>
+      <div>
+        <div class="eyebrow">3D Procedural Endless Runner</div>
+        <h1>Dino Dash</h1>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="biome-pill" id="biomePill">🌿 Countryside</div>
+      <button class="icon-btn" id="soundBtn" type="button" aria-label="Toggle sound" title="Toggle sound">♪</button>
+      <button class="icon-btn" id="pauseBtn" type="button" aria-label="Pause game" title="Pause">Ⅱ</button>
+    </div>
+  </header>
+
+  <section class="stats" aria-label="Game statistics">
+    <div class="stat"><div class="stat-label">Score</div><div class="stat-value" id="score">00000</div></div>
+    <div class="stat"><div class="stat-label">Best Run</div><div class="stat-value" id="best">00000</div></div>
+    <div class="stat"><div class="stat-label">Speed</div><div class="stat-value" id="speed">1.0×</div></div>
+  </section>
+
+  <section class="game-frame" id="gameFrame" aria-label="Dino Dash 3D game area">
+    <div id="webglHost"></div>
+    <div class="vignette"></div>
+    <div class="hud-hint" id="hudHint">JUMP TO AVOID OBSTACLES · COLLECT CRYSTALS (+25)</div>
+    <div class="model-status" id="modelStatus">Initializing 3D World…</div>
+    <div class="overlay" id="overlay">
+      <div class="overlay-card">
+        <div class="overlay-emoji" id="overlayEmoji">🦖</div>
+        <h2 id="overlayTitle">Ready, runner?</h2>
+        <p id="overlayText">Sprint through 5 evolving procedural biomes. Jump over cacti, duck beneath sky-drakes, and collect glowing crystals for bonus points.</p>
+        <button class="primary" id="startBtn" type="button">Start running</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="controls-row">
+    <div class="help"><strong>Space / ↑ / W</strong> to jump &nbsp;·&nbsp; <strong>↓ / S</strong> to duck &nbsp;·&nbsp; <strong>P / Esc</strong> to pause<br>On mobile, tap the viewport to jump or use the buttons.</div>
+    <div class="mobile-controls">
+      <button class="control-btn" id="duckBtn" type="button">↓ Duck</button>
+      <button class="control-btn jump" id="jumpBtn" type="button">↑ Jump</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>Procedural WebGL · PBR · Instanced Foliage · Dynamic Biomes</span>
+    <span>Keep moving. Beat your best. 🏁</span>
+  </footer>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+(() => {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const scoreEl = $('score'), bestEl = $('best'), speedEl = $('speed');
+  const biomePill = $('biomePill'), hudHint = $('hudHint'), modelStatus = $('modelStatus');
+  const overlay = $('overlay'), overlayTitle = $('overlayTitle'), overlayText = $('overlayText');
+  const overlayEmoji = $('overlayEmoji'), startBtn = $('startBtn');
+  const host = $('webglHost');
+
+  const format = n => String(Math.floor(n)).padStart(5, '0');
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  // Deterministic 2D value noise for terrain & procedural textures
+  function hash2(x, y) {
+    const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+    return s - Math.floor(s);
+  }
+  function noise2(x, y) {
+    const ix = Math.floor(x), iy = Math.floor(y);
+    const fx = x - ix, fy = y - iy;
+    const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    return lerp(
+      lerp(hash2(ix, iy), hash2(ix + 1, iy), ux),
+      lerp(hash2(ix, iy + 1), hash2(ix + 1, iy + 1), ux),
+      uy
+    );
+  }
+  function fbm(x, y) {
+    return noise2(x, y) * 0.58 + noise2(x * 2.07, y * 2.07) * 0.28 + noise2(x * 4.13, y * 4.13) * 0.14;
+  }
+
+  // Storage helpers
+  function loadBest() {
+    try { return Math.max(0, Number(localStorage.getItem('dinoDashBest')) || 0); }
+    catch { return 0; }
+  }
+  function saveBest(v) {
+    try { localStorage.setItem('dinoDashBest', String(v)); } catch {}
+  }
+
+  // Audio synthesizer
+  let soundOn = false, audioCtx = null;
+  function tone(freq = 440, duration = 0.08, type = 'sine', volume = 0.035, slideTo = null) {
+    if (!soundOn) return;
+    try {
+      audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + duration);
+      gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + duration);
+    } catch {}
+  }
+
+  // 5 Dynamic Biomes
+  const BIOMES = [
+    { name: '🌿 Countryside', sky: 0x93d2f2, fog: 0xbde6f5, sun: 0xfff3cf, hemiTop: 0xcbeeff, hemiBot: 0x4f7848, road: 0x7c8e64, terrain: 0x62964f, foliage: 0x478642, emissive: 0x000000, sunInt: 2.3, fogNear: 18, fogFar: 62, rays: 0.14 },
+    { name: '🌲 Dense Forest', sky: 0x5c9b8e, fog: 0x6ea897, sun: 0xeaffd0, hemiTop: 0x9edbc8, hemiBot: 0x2a4734, road: 0x5d6e52, terrain: 0x386641, foliage: 0x2b5936, emissive: 0x0a261a, sunInt: 1.9, fogNear: 14, fogFar: 50, rays: 0.22 },
+    { name: '🏜️ Rocky Desert', sky: 0xebb17a, fog: 0xf2c89b, sun: 0xffe4ad, hemiTop: 0xffdfb8, hemiBot: 0x8f5b38, road: 0xc49562, terrain: 0xc98b55, foliage: 0x4b7f52, emissive: 0x000000, sunInt: 2.5, fogNear: 16, fogFar: 56, rays: 0.18 },
+    { name: '⛰️ Misty Mountains', sky: 0x7a96b8, fog: 0xa6bad1, sun: 0xeef5ff, hemiTop: 0xd0e2f7, hemiBot: 0x435163, road: 0x737d8a, terrain: 0x5c6978, foliage: 0x3f6458, emissive: 0x000000, sunInt: 1.85, fogNear: 12, fogFar: 46, rays: 0.16 },
+    { name: '✨ Mystical Grove', sky: 0x161d3a, fog: 0x1d2750, sun: 0x9ce2ff, hemiTop: 0x5c82d6, hemiBot: 0x1b2442, road: 0x384266, terrain: 0x263159, foliage: 0x1e5c6b, emissive: 0x22e3c8, sunInt: 1.45, fogNear: 13, fogFar: 48, rays: 0.24 }
+  ];
+
+  // Game state
+  let state = 'ready', elapsed = 0, score = 0, best = loadBest();
+  let speed = 13.5;
+  let baseSpeed = 13.5, maxSpeed = 29;
+  let spawnTimer = 1.0, crystalTimer = 2.4;
+  let ducking = false, lastLandingSquash = 0, shakeTime = 0, shakeMag = 0;
+  let currentBiomeIdx = 0;
+  bestEl.textContent = format(best);
+
+  // Dino physics
+  const DINO_X = -5.6;
+  const GROUND_Y = 0;
+  const GRAVITY = 42;
+  const JUMP_VEL = 16.4;
+  const dinoState = { y: GROUND_Y, vy: 0, onGround: true, legPhase: 0 };
+
+  // Three.js core setup
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(BIOMES[0].sky);
+  scene.fog = new THREE.Fog(BIOMES[0].fog, BIOMES[0].fogNear, BIOMES[0].fogFar);
+
+  const camera = new THREE.PerspectiveCamera(42, 16 / 6.4, 0.1, 160);
+  camera.position.set(0.5, 4.3, 14.8);
+  camera.lookAt(0.5, 1.85, 0);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  host.appendChild(renderer.domElement);
+
+  // Post-processing
+  let composer = null, bloomPass = null;
+  try {
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    bloomPass = new UnrealBloomPass(new THREE.Vector2(800, 320), 0.28, 0.45, 0.82);
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+  } catch {
+    composer = null;
+  }
+
+  // Lighting
+  const hemiLight = new THREE.HemisphereLight(BIOMES[0].hemiTop, BIOMES[0].hemiBot, 1.15);
+  scene.add(hemiLight);
+
+  const sunLight = new THREE.DirectionalLight(BIOMES[0].sun, BIOMES[0].sunInt);
+  sunLight.position.set(-10, 18, 12);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(1024, 1024);
+  sunLight.shadow.camera.near = 2;
+  sunLight.shadow.camera.far = 65;
+  sunLight.shadow.camera.left = -18;
+  sunLight.shadow.camera.right = 18;
+  sunLight.shadow.camera.top = 14;
+  sunLight.shadow.camera.bottom = -8;
+  sunLight.shadow.bias = -0.0006;
+  scene.add(sunLight);
+
+  const rimLight = new THREE.DirectionalLight(0x88f7e4, 0.55);
+  rimLight.position.set(14, 6, -12);
+  scene.add(rimLight);
+
+  // Sun + volumetric god rays
+  const sunDisc = new THREE.Mesh(
+    new THREE.SphereGeometry(2.6, 20, 20),
+    new THREE.MeshBasicMaterial({ color: 0xfff4cf, fog: false })
+  );
+  sunDisc.position.set(18, 14, -44);
+  scene.add(sunDisc);
+
+  const rayGroup = new THREE.Group();
+  const rayMat = new THREE.MeshBasicMaterial({
+    color: 0xfff4cf, transparent: true, opacity: 0.14,
+    depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide
+  });
+  for (let i = 0; i < 4; i++) {
+    const ray = new THREE.Mesh(new THREE.ConeGeometry(2.4 + i * 0.6, 28, 12, 1, true), rayMat);
+    ray.position.set(8 - i * 5.2, 8, -14 - i * 2);
+    ray.rotation.z = 0.52 + i * 0.04;
+    rayGroup.add(ray);
+  }
+  scene.add(rayGroup);
+
+  // Procedural Road & Ground Texture Generator
+  function createRoadTextures() {
+    const size = 512;
+    const c = document.createElement('canvas');
+    c.width = size; c.height = size;
+    const g = c.getContext('2d');
+    g.fillStyle = '#9aa88a';
+    g.fillRect(0, 0, size, size);
+
+    g.fillStyle = 'rgba(0,0,0,0.08)';
+    g.fillRect(0, 0, size, 48);
+    g.fillRect(0, size - 48, size, 48);
+    g.fillStyle = 'rgba(255,255,255,0.12)';
+    g.fillRect(0, 48, size, 12);
+    g.fillRect(0, size - 60, size, 12);
+
+    for (let i = 0; i < 1800; i++) {
+      const x = Math.random() * size, y = Math.random() * size;
+      const r = rand(1, 4.2);
+      const bright = Math.random() > 0.5 ? 255 : 40;
+      g.fillStyle = `rgba(${bright},${bright},${bright},${rand(0.04, 0.18)})`;
+      g.beginPath(); g.ellipse(x, y, r * 1.4, r, 0, 0, Math.PI * 2); g.fill();
+    }
+    g.fillStyle = 'rgba(255,255,240,0.28)';
+    for (let x = 20; x < size; x += 128) g.fillRect(x, size / 2 - 5, 58, 10);
+
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(6, 1);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  const roadTex = createRoadTextures();
+  const roadMat = new THREE.MeshStandardMaterial({
+    map: roadTex, color: BIOMES[0].road, roughness: 0.92, metalness: 0.04
+  });
+  const roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(80, 5.4, 48, 4), roadMat);
+  roadMesh.rotation.x = -Math.PI / 2;
+  roadMesh.position.y = -0.02;
+  roadMesh.receiveShadow = true;
+  scene.add(roadMesh);
+
+  // Noise-displaced surrounding terrain ribbons
+  const terrainMat = new THREE.MeshStandardMaterial({
+    color: BIOMES[0].terrain, roughness: 0.95, metalness: 0.02, flatShading: true
+  });
+  function buildTerrainRibbon(zCenter, width, depth, heightScale, seedOffset) {
+    const geo = new THREE.PlaneGeometry(width, depth, 64, 14);
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i);
+      const edgeFade = clamp(Math.abs(z) / (depth * 0.5), 0, 1);
+      const h = (fbm(x * 0.08 + seedOffset, z * 0.14) - 0.18) * heightScale * (0.25 + edgeFade * 0.95);
+      pos.setY(i, Math.max(-0.15, h));
+    }
+    geo.computeVertexNormals();
+    const mesh = new THREE.Mesh(geo, terrainMat);
+    mesh.position.set(0, -0.08, zCenter);
+    mesh.receiveShadow = true;
+    return mesh;
+  }
+  const backTerrainA = buildTerrainRibbon(-10.5, 68, 16, 4.4, 1.3);
+  const backTerrainB = buildTerrainRibbon(-10.5, 68, 16, 4.4, 1.3);
+  backTerrainB.position.x = 68;
+  const frontTerrain = buildTerrainRibbon(5.8, 76, 6.2, 0.9, 4.7);
+  scene.add(backTerrainA, backTerrainB, frontTerrain);
+
+  // Distant Mountain Range
+  const mountainMat = new THREE.MeshStandardMaterial({
+    color: 0x5c7f7c, roughness: 0.98, metalness: 0.0, flatShading: true
+  });
+  const mountainGroup = new THREE.Group();
+  for (let i = 0; i < 14; i++) {
+    const h = rand(6.5, 14.5), r = rand(4.5, 9.2);
+    const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6), mountainMat);
+    m.position.set(-34 + i * 5.8 + rand(-1.5, 1.5), h * 0.36, -24 - rand(2, 12));
+    m.rotation.y = rand(0, Math.PI);
+    mountainGroup.add(m);
+  }
+  scene.add(mountainGroup);
+
+  // Instanced Foliage
+  const foliageMat = new THREE.MeshStandardMaterial({
+    color: BIOMES[0].foliage, roughness: 0.85, metalness: 0.02,
+    emissive: new THREE.Color(0x000000), emissiveIntensity: 0.35, flatShading: true
+  });
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c422f, roughness: 0.95 });
+  const rockMat = new THREE.MeshStandardMaterial({ color: 0x777d82, roughness: 0.92, flatShading: true });
+
+  const TREE_COUNT = 34;
+  const treeTrunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.14, 0.24, 1.35, 6), trunkMat, TREE_COUNT);
+  const treeCrowns = new THREE.InstancedMesh(new THREE.ConeGeometry(0.95, 2.5, 6), foliageMat, TREE_COUNT);
+  treeTrunks.castShadow = treeCrowns.castShadow = true;
+  const treeData = Array.from({ length: TREE_COUNT }, () => ({
+    x: rand(-28, 36), z: rand(-16, -3.9), s: rand(0.7, 1.65), phase: rand(0, 6.28)
+  }));
+  scene.add(treeTrunks, treeCrowns);
+
+  const GRASS_COUNT = 95;
+  const grassMesh = new THREE.InstancedMesh(new THREE.ConeGeometry(0.12, 0.55, 4), foliageMat, GRASS_COUNT);
+  const grassData = Array.from({ length: GRASS_COUNT }, () => ({
+    x: rand(-24, 34), z: Math.random() > 0.3 ? rand(-5.2, -2.8) : rand(2.8, 4.4), s: rand(0.55, 1.35), phase: rand(0, 6.28)
+  }));
+  scene.add(grassMesh);
+
+  const ROCK_COUNT = 24;
+  const rockMesh = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.45, 0), rockMat, ROCK_COUNT);
+  rockMesh.castShadow = rockMesh.receiveShadow = true;
+  const rockData = Array.from({ length: ROCK_COUNT }, () => ({
+    x: rand(-26, 36), z: Math.random() > 0.25 ? rand(-9.5, -3.1) : rand(3.0, 4.9), s: rand(0.45, 1.45), ry: rand(0, Math.PI)
+  }));
+  scene.add(rockMesh);
+
+  // Clouds
+  const clouds = [];
+  const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, transparent: true, opacity: 0.78 });
+  for (let i = 0; i < 6; i++) {
+    const g = new THREE.Group();
+    const p1 = new THREE.Mesh(new THREE.SphereGeometry(1.1, 10, 8), cloudMat);
+    const p2 = new THREE.Mesh(new THREE.SphereGeometry(0.85, 10, 8), cloudMat);
+    p2.position.set(1.0, -0.18, 0.1);
+    const p3 = new THREE.Mesh(new THREE.SphereGeometry(0.75, 10, 8), cloudMat);
+    p3.position.set(-0.95, -0.22, -0.1);
+    g.add(p1, p2, p3);
+    g.position.set(rand(-22, 28), rand(7.8, 12.2), rand(-26, -14));
+    g.scale.set(rand(0.9, 1.5), rand(0.5, 0.75), rand(0.7, 1.0));
+    clouds.push(g);
+    scene.add(g);
+  }
+
+  // Procedural PBR Dinosaur Texture Set
+  function createDinoTextures() {
+    const size = 512;
+    const albedoCanvas = document.createElement('canvas');
+    const bumpCanvas = document.createElement('canvas');
+    const roughCanvas = document.createElement('canvas');
+    albedoCanvas.width = bumpCanvas.width = roughCanvas.width = size;
+    albedoCanvas.height = bumpCanvas.height = roughCanvas.height = size;
+
+    const aCtx = albedoCanvas.getContext('2d');
+    const bCtx = bumpCanvas.getContext('2d');
+    const rCtx = roughCanvas.getContext('2d');
+
+    aCtx.fillStyle = '#4ea86d';
+    aCtx.fillRect(0, 0, size, size);
+    bCtx.fillStyle = '#787878';
+    bCtx.fillRect(0, 0, size, size);
+    rCtx.fillStyle = '#a8a8a8';
+    rCtx.fillRect(0, 0, size, size);
+
+    for (let i = 0; i < 14; i++) {
+      const x = (i / 14) * size;
+      const grad = aCtx.createLinearGradient(x, 0, x + 28, size * 0.72);
+      grad.addColorStop(0, 'rgba(24, 64, 44, 0.42)');
+      grad.addColorStop(0.65, 'rgba(46, 118, 72, 0.16)');
+      grad.addColorStop(1, 'rgba(46, 118, 72, 0)');
+      aCtx.fillStyle = grad;
+      aCtx.fillRect(x, 0, 24, size * 0.75);
+    }
+
+    const cell = 12;
+    for (let y = 0; y < size; y += cell) {
+      const rowOffset = ((y / cell) % 2) * (cell * 0.5);
+      for (let x = -cell; x < size + cell; x += cell) {
+        const n = hash2(x * 0.13 + 7.1, y * 0.13 + 2.7);
+        const cx = x + rowOffset;
+        const rad = cell * (0.42 + n * 0.12);
+
+        const bVal = Math.floor(125 + n * 115);
+        bCtx.fillStyle = `rgb(${bVal},${bVal},${bVal})`;
+        bCtx.beginPath();
+        bCtx.arc(cx, y + cell * 0.5, rad, 0, Math.PI * 2);
+        bCtx.fill();
+
+        const isLight = n > 0.62;
+        aCtx.fillStyle = isLight
+          ? `rgba(196, 242, 148, ${(n - 0.55) * 0.28})`
+          : `rgba(18, 44, 32, ${(0.55 - n) * 0.22})`;
+        aCtx.beginPath();
+        aCtx.arc(cx, y + cell * 0.5, rad * 0.9, 0, Math.PI * 2);
+        aCtx.fill();
+
+        const rVal = Math.floor(215 - n * 65);
+        rCtx.fillStyle = `rgb(${rVal},${rVal},${rVal})`;
+        rCtx.beginPath();
+        rCtx.arc(cx, y + cell * 0.5, rad * 0.85, 0, Math.PI * 2);
+        rCtx.fill();
+      }
+    }
+
+    const bellyGrad = aCtx.createLinearGradient(0, size * 0.62, 0, size);
+    bellyGrad.addColorStop(0, 'rgba(218, 242, 152, 0)');
+    bellyGrad.addColorStop(1, 'rgba(218, 242, 152, 0.72)');
+    aCtx.fillStyle = bellyGrad;
+    aCtx.fillRect(0, size * 0.62, size, size * 0.38);
+
+    const configure = (canvas, isColor) => {
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 2);
+      tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    };
+
+    return {
+      map: configure(albedoCanvas, true),
+      bumpMap: configure(bumpCanvas, false),
+      roughnessMap: configure(roughCanvas, false)
+    };
+  }
+
+  const dinoTex = createDinoTextures();
+
+  const skinMat = new THREE.MeshStandardMaterial({
+    map: dinoTex.map,
+    bumpMap: dinoTex.bumpMap,
+    bumpScale: 0.055,
+    roughnessMap: dinoTex.roughnessMap,
+    roughness: 0.78,
+    metalness: 0.06,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0.16
+  });
+  const bellyMat = new THREE.MeshStandardMaterial({
+    color: 0xc9ec98,
+    bumpMap: dinoTex.bumpMap,
+    bumpScale: 0.025,
+    roughness: 0.84,
+    metalness: 0.02
+  });
+  const darkMat = new THREE.MeshStandardMaterial({
+    color: 0x1b3026,
+    bumpMap: dinoTex.bumpMap,
+    bumpScale: 0.03,
+    roughness: 0.52,
+    metalness: 0.1
+  });
+  const clawMat = new THREE.MeshStandardMaterial({
+    color: 0xe8e2cf,
+    roughness: 0.35,
+    metalness: 0.15
+  });
+  const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf7fbff, roughness: 0.18 });
+
+  // Sculpted Articulated 3D T-Rex
+  const dinoGroup = new THREE.Group();
+  dinoGroup.position.set(DINO_X, GROUND_Y, 0);
+  const dinoBodyPivot = new THREE.Group();
+  dinoGroup.add(dinoBodyPivot);
+
+  const torsoGeo = new THREE.SphereGeometry(0.68, 24, 18);
+  const tPos = torsoGeo.attributes.position;
+  for (let i = 0; i < tPos.count; i++) {
+    let x = tPos.getX(i), y = tPos.getY(i), z = tPos.getZ(i);
+    const xNorm = x / 0.68;
+    x *= 1.18;
+    y *= xNorm > 0 ? 0.92 : 0.78;
+    z *= xNorm < -0.2 ? 0.74 : 0.68;
+    const rib = Math.sin(x * 14) * 0.022 * (1 - Math.abs(y) * 0.6);
+    z += Math.sign(z || 1) * rib;
+    tPos.setXYZ(i, x, y, z);
+  }
+  torsoGeo.computeVertexNormals();
+  const torso = new THREE.Mesh(torsoGeo, skinMat);
+  torso.position.set(0.02, 1.24, 0);
+  torso.castShadow = true;
+  torso.receiveShadow = true;
+
+  const belly = new THREE.Mesh(new THREE.CapsuleGeometry(0.36, 0.58, 6, 12), bellyMat);
+  belly.rotation.z = Math.PI / 2 - 0.14;
+  belly.position.set(0.14, 0.95, 0);
+  belly.castShadow = true;
+
+  const spineGroup = new THREE.Group();
+  const spineGeo = new THREE.ConeGeometry(0.09, 0.24, 5);
+  for (let i = 0; i < 7; i++) {
+    const t = i / 6;
+    const spine = new THREE.Mesh(spineGeo, darkMat);
+    spine.position.set(lerp(-0.56, 0.66, t), lerp(1.66, 2.08, Math.pow(t, 1.3)), 0);
+    spine.rotation.z = lerp(-0.45, -0.15, t);
+    spine.scale.setScalar(lerp(0.65, 1.15, Math.sin(t * Math.PI)));
+    spine.castShadow = true;
+    spineGroup.add(spine);
+  }
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 0.78, 12), skinMat);
+  neck.position.set(0.54, 1.62, 0);
+  neck.rotation.z = -0.46;
+  neck.castShadow = true;
+
+  const headGroup = new THREE.Group();
+  headGroup.position.set(0.84, 1.96, 0);
+
+  const skull = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.54, 0.62), skinMat);
+  skull.position.set(0.24, 0.11, 0);
+  skull.castShadow = true;
+
+  const snout = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.34, 0.48), skinMat);
+  snout.position.set(0.76, 0.03, 0);
+  snout.castShadow = true;
+
+  const browL = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.11, 0.16), darkMat);
+  browL.position.set(0.38, 0.34, 0.27);
+  browL.rotation.z = 0.18;
+  const browR = browL.clone();
+  browR.position.z = -0.27;
+
+  const jaw = new THREE.Group();
+  jaw.position.set(0.18, -0.16, 0);
+  const jawMesh = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.17, 0.44), bellyMat);
+  jawMesh.position.set(0.36, -0.05, 0);
+  jawMesh.castShadow = true;
+  jaw.add(jawMesh);
+
+  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), eyeWhiteMat);
+  eyeL.position.set(0.42, 0.21, 0.29);
+  const pupilL = new THREE.Mesh(new THREE.SphereGeometry(0.044, 10, 10), darkMat);
+  pupilL.position.set(0.47, 0.21, 0.355);
+  const eyeR = eyeL.clone(); eyeR.position.z = -0.29;
+  const pupilR = pupilL.clone(); pupilR.position.z = -0.355;
+
+  headGroup.add(skull, snout, browL, browR, jaw, eyeL, pupilL, eyeR, pupilR);
+
+  // Segmented Whip Tail
+  const tailGroup = new THREE.Group();
+  tailGroup.position.set(-0.62, 1.25, 0);
+  const tailSegments = [];
+  let parentSeg = tailGroup;
+  const segSpecs = [
+    { len: 0.65, r1: 0.36, r2: 0.25 },
+    { len: 0.58, r1: 0.25, r2: 0.17 },
+    { len: 0.52, r1: 0.17, r2: 0.10 },
+    { len: 0.44, r1: 0.10, r2: 0.04 }
+  ];
+  segSpecs.forEach((spec, idx) => {
+    const segPivot = new THREE.Group();
+    if (idx > 0) segPivot.position.set(-segSpecs[idx - 1].len * 0.92, 0, 0);
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(spec.r2, spec.r1, spec.len, 10), skinMat);
+    mesh.rotation.z = Math.PI / 2;
+    mesh.position.set(-spec.len * 0.5, 0, 0);
+    mesh.castShadow = true;
+    segPivot.add(mesh);
+    parentSeg.add(segPivot);
+    tailSegments.push(segPivot);
+    parentSeg = segPivot;
+  });
+
+  // Two-joint legs with clawed toes
+  function makeSculptedLeg(zOffset) {
+    const hip = new THREE.Group();
+    hip.position.set(-0.04, 0.96, zOffset);
+
+    const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.34, 6, 10), skinMat);
+    thigh.position.set(0.04, -0.22, 0);
+    thigh.rotation.z = 0.22;
+    thigh.castShadow = true;
+
+    const shinPivot = new THREE.Group();
+    shinPivot.position.set(0.1, -0.44, 0);
+    const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.36, 6, 8), skinMat);
+    shin.position.set(-0.08, -0.2, 0);
+    shin.rotation.z = -0.28;
+    shin.castShadow = true;
+
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.13, 0.24), darkMat);
+    foot.position.set(-0.02, -0.44, 0);
+    foot.castShadow = true;
+
+    for (const tz of [-0.08, 0, 0.08]) {
+      const claw = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.16, 5), clawMat);
+      claw.rotation.z = -Math.PI / 2.2;
+      claw.position.set(0.21, -0.46, tz);
+      shinPivot.add(claw);
+    }
+
+    shinPivot.add(shin, foot);
+    hip.add(thigh, shinPivot);
+    return { hip, shinPivot };
+  }
+  const legL = makeSculptedLeg(0.32);
+  const legR = makeSculptedLeg(-0.32);
+
+  function makeArm(zOffset) {
+    const g = new THREE.Group();
+    g.position.set(0.56, 1.24, zOffset);
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.22, 5, 8), skinMat);
+    upper.rotation.z = -0.85;
+    upper.position.set(0.1, -0.08, 0);
+    const fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.18, 5, 8), darkMat);
+    fore.rotation.z = -0.15;
+    fore.position.set(0.24, -0.17, 0);
+    g.add(upper, fore);
+    return g;
+  }
+
+  dinoBodyPivot.add(
+    torso, belly, spineGroup, neck, headGroup, tailGroup,
+    legL.hip, legR.hip, makeArm(0.38), makeArm(-0.38)
+  );
+  scene.add(dinoGroup);
+
+  // Soft dynamic contact shadow beneath the dinosaur
+  const shadowGeo = new THREE.CircleGeometry(1.05, 24);
+  shadowGeo.rotateX(-Math.PI / 2);
+  const shadowMat = new THREE.MeshBasicMaterial({ color: 0x0a1a12, transparent: true, opacity: 0.32, depthWrite: false });
+  const dinoContactShadow = new THREE.Mesh(shadowGeo, shadowMat);
+  dinoContactShadow.position.set(DINO_X, 0.01, 0);
+  scene.add(dinoContactShadow);
+
+  // Obstacles & Collectibles
+  const obstacles = [];
+  const crystals = [];
+  const cactusMat = new THREE.MeshStandardMaterial({ color: 0x2f855a, roughness: 0.72, metalness: 0.05 });
+  const birdMat = new THREE.MeshStandardMaterial({ color: 0x455f78, roughness: 0.55, metalness: 0.12 });
+  const beakMat = new THREE.MeshStandardMaterial({ color: 0xf4a83d, roughness: 0.4 });
+  const crystalMat = new THREE.MeshStandardMaterial({
+    color: 0x62f5e6, emissive: 0x2ce3d0, emissiveIntensity: 1.5, roughness: 0.15, metalness: 0.25
+  });
+
+  function createCactus(isDouble) {
+    const g = new THREE.Group();
+    const h = rand(1.15, 1.65);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, h, 8), cactusMat);
+    stem.position.y = h / 2; stem.castShadow = true;
+    g.add(stem);
+    const arm1 = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.13, 0.58, 7), cactusMat);
+    arm1.position.set(-0.28, h * 0.58, 0); arm1.rotation.z = Math.PI / 2.2; arm1.castShadow = true;
+    const arm1Up = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.42, 7), cactusMat);
+    arm1Up.position.set(-0.48, h * 0.74, 0); arm1Up.castShadow = true;
+    g.add(arm1, arm1Up);
+    if (isDouble) {
+      const s2 = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.19, h * 0.76, 8), cactusMat);
+      s2.position.set(0.54, h * 0.38, 0.12); s2.castShadow = true;
+      g.add(s2);
+    }
+    return { mesh: g, type: 'cactus', w: isDouble ? 1.15 : 0.72, h, y: 0 };
+  }
+
+  function createBird() {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 10), birdMat);
+    body.scale.set(1.5, 0.72, 0.78); body.castShadow = true;
+    const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.08, 0.95), birdMat);
+    wingL.position.set(-0.05, 0.1, 0.55);
+    const wingR = wingL.clone(); wingR.position.z = -0.55;
+    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.42, 6), beakMat);
+    beak.rotation.z = -Math.PI / 2; beak.position.set(0.62, 0.02, 0);
+    g.add(body, wingL, wingR, beak);
+    const heights = [1.55, 2.35, 3.0];
+    const y = heights[Math.floor(Math.random() * heights.length)];
+    g.position.set(22, y, 0);
+    return { mesh: g, type: 'bird', w: 1.05, h: 0.68, y, wingL, wingR, phase: rand(0, 6.28) };
+  }
+
+  function spawnObstacle() {
+    const allowBird = score > 160 && Math.random() < 0.3;
+    const obj = allowBird ? createBird() : createCactus(Math.random() < 0.32);
+    obj.mesh.position.x = 22;
+    if (obj.type === 'cactus') obj.mesh.position.y = 0;
+    scene.add(obj.mesh);
+    obstacles.push(obj);
+  }
+
+  function spawnCrystal() {
+    const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.38, 0), crystalMat);
+    const y = Math.random() < 0.55 ? rand(1.1, 1.8) : rand(2.5, 3.3);
+    m.position.set(22, y, 0);
+    scene.add(m);
+    crystals.push({ mesh: m, y, phase: rand(0, 6.28) });
+  }
+
+  // Object-Pooled Particle System
+  const MAX_PARTICLES = 180;
+  const pGeo = new THREE.BoxGeometry(0.12, 0.12, 0.12);
+  const pMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const particleMesh = new THREE.InstancedMesh(pGeo, pMat, MAX_PARTICLES);
+  particleMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const pDummy = new THREE.Object3D();
+  const pColor = new THREE.Color();
+  const particles = Array.from({ length: MAX_PARTICLES }, () => ({
+    active: false, x: 0, y: -20, z: 0, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 1, s: 0, g: 10
+  }));
+  scene.add(particleMesh);
+
+  function emitParticle(x, y, z, vx, vy, vz, life, scale, hex, gravity = 12) {
+    for (let i = 0; i < MAX_PARTICLES; i++) {
+      const p = particles[i];
+      if (!p.active) {
+        p.active = true;
+        p.x = x; p.y = y; p.z = z;
+        p.vx = vx; p.vy = vy; p.vz = vz;
+        p.life = life; p.maxLife = life;
+        p.s = scale; p.g = gravity;
+        pColor.setHex(hex);
+        particleMesh.setColorAt(i, pColor);
+        if (particleMesh.instanceColor) particleMesh.instanceColor.needsUpdate = true;
+        return;
+      }
+    }
+  }
+
+  function emitBurst(x, y, z, count, hex, spread = 4.5, up = 4.5) {
+    for (let i = 0; i < count; i++) {
+      emitParticle(
+        x + rand(-0.2, 0.2), y + rand(-0.1, 0.2), z + rand(-0.2, 0.2),
+        rand(-spread, spread), rand(1.0, up), rand(-spread * 0.5, spread * 0.5),
+        rand(0.32, 0.72), rand(0.7, 1.5), hex, 14
+      );
+    }
+  }
+
+  // UI & State controls
+  function showOverlay(title, text, emoji, btn) {
+    overlayTitle.textContent = title;
+    overlayText.textContent = text;
+    overlayEmoji.textContent = emoji;
+    startBtn.textContent = btn;
+    overlay.classList.remove('hidden');
+  }
+  function hideOverlay() { overlay.classList.add('hidden'); }
+
+  function resetGame() {
+    obstacles.forEach(o => scene.remove(o.mesh)); obstacles.length = 0;
+    crystals.forEach(c => scene.remove(c.mesh)); crystals.length = 0;
+    particles.forEach(p => { p.active = false; p.y = -20; });
+    score = 0; elapsed = 0; speed = baseSpeed; spawnTimer = 0.9; crystalTimer = 2.0;
+    dinoState.y = GROUND_Y; dinoState.vy = 0; dinoState.onGround = true; dinoState.legPhase = 0;
+    ducking = false; lastLandingSquash = 0; shakeTime = 0;
+    currentBiomeIdx = 0; biomePill.textContent = BIOMES[0].name;
+    scoreEl.textContent = format(0); speedEl.textContent = '1.0×';
+    hudHint.classList.remove('hidden');
+  }
+
+  function startGame() {
+    if (state === 'paused') {
+      state = 'running'; hideOverlay(); lastTime = performance.now(); return;
+    }
+    resetGame();
+    state = 'running';
+    hideOverlay();
+    lastTime = performance.now();
+    tone(520, 0.09, 'triangle', 0.04, 680);
+  }
+
+  function pauseGame() {
+    if (state === 'running') {
+      state = 'paused';
+      showOverlay('Take a breather', 'Your run is paused. Jump back in whenever you are ready.', 'Ⅱ', 'Resume');
+    }
+  }
+
+  function gameOver() {
+    state = 'over'; ducking = false;
+    shakeTime = 0.35; shakeMag = 0.32;
+    emitBurst(DINO_X + 0.4, dinoState.y + 1.0, 0, 26, 0xff9b6a, 6.5, 6.5);
+    tone(160, 0.32, 'sawtooth', 0.055, 70);
+    const final = Math.floor(score);
+    if (final > best) { best = final; saveBest(best); bestEl.textContent = format(best); }
+    showOverlay('Run over!', `You scored ${format(final)} points. ${final >= best ? 'New personal best!' : 'One more run to beat your best.'}`, '💥', 'Play again');
+  }
+
+  function jump() {
+    if (state === 'ready' || state === 'over') { startGame(); return; }
+    if (state !== 'running') return;
+    if (dinoState.onGround) {
+      dinoState.vy = JUMP_VEL;
+      dinoState.onGround = false;
+      ducking = false;
+      emitBurst(DINO_X, 0.1, 0, 8, 0xd8c8a2, 2.2, 2.2);
+      tone(380, 0.09, 'triangle', 0.04, 590);
+    }
+  }
+  function setDuck(v) {
+    ducking = !!v && state === 'running' && dinoState.onGround;
+  }
+
+  // Smooth biome blending
+  const targetSky = new THREE.Color(), targetFog = new THREE.Color(), targetSun = new THREE.Color();
+  const targetRoad = new THREE.Color(), targetTerrain = new THREE.Color(), targetFoliage = new THREE.Color();
+  const targetHemiTop = new THREE.Color(), targetHemiBot = new THREE.Color(), targetEmissive = new THREE.Color();
+
+  function updateBiome(dt) {
+    const idx = Math.floor(score / 320) % BIOMES.length;
+    if (idx !== currentBiomeIdx) {
+      currentBiomeIdx = idx;
+      biomePill.textContent = BIOMES[idx].name;
+    }
+    const b = BIOMES[idx];
+    const k = clamp(dt * 1.4, 0, 1);
+    scene.background.lerp(targetSky.setHex(b.sky), k);
+    scene.fog.color.lerp(targetFog.setHex(b.fog), k);
+    scene.fog.near = lerp(scene.fog.near, b.fogNear, k);
+    scene.fog.far = lerp(scene.fog.far, b.fogFar, k);
+    sunLight.color.lerp(targetSun.setHex(b.sun), k);
+    sunLight.intensity = lerp(sunLight.intensity, b.sunInt, k);
+    hemiLight.color.lerp(targetHemiTop.setHex(b.hemiTop), k);
+    hemiLight.groundColor.lerp(targetHemiBot.setHex(b.hemiBot), k);
+    roadMat.color.lerp(targetRoad.setHex(b.road), k);
+    terrainMat.color.lerp(targetTerrain.setHex(b.terrain), k);
+    foliageMat.color.lerp(targetFoliage.setHex(b.foliage), k);
+    foliageMat.emissive.lerp(targetEmissive.setHex(b.emissive), k);
+    skinMat.emissive.lerp(targetEmissive, k);
+    sunDisc.material.color.lerp(targetSun.setHex(b.sun), k);
+    rayMat.color.lerp(targetSun.setHex(b.sun), k);
+    rayMat.opacity = lerp(rayMat.opacity, b.rays, k);
+    if (bloomPass) bloomPass.strength = lerp(bloomPass.strength, idx === 4 ? 0.52 : 0.28, k);
+  }
+
+  // Update world & instanced foliage
+  const dummy = new THREE.Object3D();
+  function updateEnvironment(dt, moveSpeed, timeSec) {
+    roadTex.offset.x += (moveSpeed * dt) / 13.3;
+
+    backTerrainA.position.x -= moveSpeed * dt * 0.45;
+    backTerrainB.position.x -= moveSpeed * dt * 0.45;
+    if (backTerrainA.position.x < -68) backTerrainA.position.x = backTerrainB.position.x + 68;
+    if (backTerrainB.position.x < -68) backTerrainB.position.x = backTerrainA.position.x + 68;
+
+    clouds.forEach(c => {
+      c.position.x -= (moveSpeed * 0.08 + 0.4) * dt;
+      if (c.position.x < -28) { c.position.x = 30; c.position.y = rand(7.8, 12.2); }
+    });
+
+    for (let i = 0; i < TREE_COUNT; i++) {
+      const d = treeData[i];
+      d.x -= moveSpeed * dt * (d.z > -6 ? 0.88 : 0.58);
+      if (d.x < -26) d.x = rand(26, 38);
+      const sway = Math.sin(timeSec * 1.8 + d.phase) * 0.035;
+      dummy.position.set(d.x, 0.65 * d.s, d.z);
+      dummy.rotation.set(0, 0, sway * 0.5);
+      dummy.scale.set(d.s, d.s, d.s);
+      dummy.updateMatrix();
+      treeTrunks.setMatrixAt(i, dummy.matrix);
+
+      dummy.position.set(d.x, 2.05 * d.s, d.z);
+      dummy.rotation.set(0, d.phase, sway);
+      dummy.updateMatrix();
+      treeCrowns.setMatrixAt(i, dummy.matrix);
+    }
+    treeTrunks.instanceMatrix.needsUpdate = true;
+    treeCrowns.instanceMatrix.needsUpdate = true;
+
+    for (let i = 0; i < GRASS_COUNT; i++) {
+      const d = grassData[i];
+      d.x -= moveSpeed * dt;
+      if (d.x < -24) d.x = rand(24, 34);
+      dummy.position.set(d.x, 0.25 * d.s, d.z);
+      dummy.rotation.set(0, d.phase, Math.sin(timeSec * 3.1 + d.phase) * 0.14);
+      dummy.scale.set(d.s, d.s, d.s);
+      dummy.updateMatrix();
+      grassMesh.setMatrixAt(i, dummy.matrix);
+    }
+    grassMesh.instanceMatrix.needsUpdate = true;
+
+    for (let i = 0; i < ROCK_COUNT; i++) {
+      const d = rockData[i];
+      d.x -= moveSpeed * dt * 0.92;
+      if (d.x < -26) d.x = rand(26, 36);
+      dummy.position.set(d.x, 0.18 * d.s, d.z);
+      dummy.rotation.set(0.2, d.ry, 0.1);
+      dummy.scale.set(d.s * 1.2, d.s * 0.72, d.s);
+      dummy.updateMatrix();
+      rockMesh.setMatrixAt(i, dummy.matrix);
+    }
+    rockMesh.instanceMatrix.needsUpdate = true;
+
+    if (Math.random() < (state === 'running' ? 0.28 : 0.08)) {
+      const isMystic = currentBiomeIdx === 4;
+      emitParticle(
+        rand(14, 24), rand(0.6, 5.5), rand(-3, 2),
+        -moveSpeed * rand(0.45, 0.75), rand(-0.4, 0.5), rand(-0.3, 0.3),
+        rand(1.4, 2.8), isMystic ? 1.15 : 0.7, isMystic ? 0x56ffe9 : 0xe9f5b8, isMystic ? 0 : 0.4
+      );
+    }
+  }
+
+  function updateDino(dt, timeSec) {
+    if (state === 'running') {
+      if (!dinoState.onGround) {
+        dinoState.vy -= GRAVITY * dt;
+        dinoState.y += dinoState.vy * dt;
+        if (dinoState.y <= GROUND_Y) {
+          dinoState.y = GROUND_Y;
+          dinoState.vy = 0;
+          dinoState.onGround = true;
+          lastLandingSquash = 1.0;
+          emitBurst(DINO_X, 0.08, 0, 10, 0xcfbc93, 2.8, 1.8);
+          tone(180, 0.06, 'sine', 0.03, 110);
+        }
+      } else {
+        dinoState.legPhase += dt * (speed * 0.92);
+        if (Math.random() < 0.25) {
+          emitParticle(DINO_X - 0.3, 0.06, rand(-0.3, 0.3), -speed * 0.32, rand(0.5, 1.5), rand(-0.4, 0.4), 0.35, 0.65, 0xd9caa3, 5);
+        }
+      }
+    }
+
+    lastLandingSquash = Math.max(0, lastLandingSquash - dt * 5.2);
+    const squashY = ducking ? 0.66 : (1 - lastLandingSquash * 0.16);
+    const squashXZ = ducking ? 1.08 : (1 + lastLandingSquash * 0.08);
+    dinoGroup.position.y = dinoState.y;
+    dinoBodyPivot.scale.set(squashXZ, squashY, 1);
+
+    if (state === 'over') {
+      dinoBodyPivot.rotation.z = lerp(dinoBodyPivot.rotation.z, -0.35, dt * 8);
+      jaw.rotation.z = -0.32;
+    } else {
+      const bob = state === 'running' && dinoState.onGround ? Math.abs(Math.sin(dinoState.legPhase)) * 0.12 : Math.sin(timeSec * 3) * 0.04;
+      dinoBodyPivot.position.y = bob;
+      dinoBodyPivot.rotation.z = lerp(dinoBodyPivot.rotation.z, ducking ? -0.18 : 0, dt * 12);
+
+      const swing = state === 'running' && dinoState.onGround ? Math.sin(dinoState.legPhase) * 0.65 : 0.08;
+      legL.hip.rotation.z = swing;
+      legR.hip.rotation.z = -swing;
+      legL.shinPivot.rotation.z = Math.max(0, -Math.cos(dinoState.legPhase)) * 0.45;
+      legR.shinPivot.rotation.z = Math.max(0, Math.cos(dinoState.legPhase)) * 0.45;
+
+      tailSegments.forEach((seg, i) => {
+        const waveAmp = state === 'running' ? 0.14 : 0.04;
+        seg.rotation.z = Math.sin(timeSec * (state === 'running' ? 10 : 2.5) - i * 0.65) * waveAmp;
+      });
+
+      headGroup.rotation.z = Math.sin(timeSec * (state === 'running' ? 11 : 2.2)) * 0.045;
+      jaw.rotation.z = ducking ? 0 : Math.sin(timeSec * 4) * 0.05;
+    }
+
+    const lift = clamp(dinoState.y / 4.5, 0, 1);
+    dinoContactShadow.scale.setScalar(1 - lift * 0.48);
+    shadowMat.opacity = 0.34 - lift * 0.2;
+  }
+
+  function updateParticles(dt) {
+    for (let i = 0; i < MAX_PARTICLES; i++) {
+      const p = particles[i];
+      if (!p.active) {
+        pDummy.position.set(0, -50, 0);
+        pDummy.scale.setScalar(0.001);
+        pDummy.updateMatrix();
+        particleMesh.setMatrixAt(i, pDummy.matrix);
+        continue;
+      }
+      p.life -= dt;
+      if (p.life <= 0) { p.active = false; continue; }
+      p.vy -= p.g * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+      const ratio = p.life / p.maxLife;
+      pDummy.position.set(p.x, p.y, p.z);
+      pDummy.rotation.set(p.life * 4, p.life * 3, 0);
+      pDummy.scale.setScalar(p.s * ratio);
+      pDummy.updateMatrix();
+      particleMesh.setMatrixAt(i, pDummy.matrix);
+    }
+    particleMesh.instanceMatrix.needsUpdate = true;
+  }
+
+  function updateGame(dt, timeSec) {
+    updateBiome(dt);
+    const activeSpeed = state === 'running' ? speed : (state === 'ready' ? 4.5 : 0);
+    updateEnvironment(dt, activeSpeed, timeSec);
+    updateDino(dt, timeSec);
+    updateParticles(dt);
+
+    if (shakeTime > 0) {
+      shakeTime -= dt;
+      const s = shakeMag * (shakeTime / 0.35);
+      camera.position.set(0.5 + rand(-s, s), 4.3 + rand(-s, s), 14.8);
+    } else {
+      camera.position.set(0.5, 4.3, 14.8);
+    }
+    camera.lookAt(0.5, 1.85, 0);
+
+    if (state !== 'running') return;
+
+    elapsed += dt;
+    speed = Math.min(maxSpeed, baseSpeed + elapsed * 0.32 + score * 0.004);
+    score += dt * 11 * (speed / baseSpeed);
+    scoreEl.textContent = format(score);
+    speedEl.textContent = (speed / baseSpeed).toFixed(1) + '×';
+    if (score > 45) hudHint.classList.add('hidden');
+
+    spawnTimer -= dt;
+    if (spawnTimer <= 0) {
+      spawnObstacle();
+      spawnTimer = rand(1.05, 1.72) * (baseSpeed / speed) + rand(0, 0.16);
+    }
+    crystalTimer -= dt;
+    if (crystalTimer <= 0) {
+      spawnCrystal();
+      crystalTimer = rand(2.4, 4.2);
+    }
+
+    const dinoH = ducking ? 1.35 : 2.15;
+    const dinoLeft = DINO_X - 0.55, dinoRight = DINO_X + 0.72;
+    const dinoBottom = dinoState.y + 0.05, dinoTop = dinoState.y + dinoH;
+
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      const o = obstacles[i];
+      o.mesh.position.x -= speed * dt;
+      if (o.type === 'bird') {
+        o.phase += dt * 12;
+        const flap = Math.sin(o.phase) * 0.55;
+        o.wingL.rotation.x = flap;
+        o.wingR.rotation.x = -flap;
+      }
+      if (o.mesh.position.x < -18) {
+        scene.remove(o.mesh);
+        obstacles.splice(i, 1);
+        continue;
+      }
+      const ox = o.mesh.position.x;
+      const oLeft = ox - o.w * 0.42, oRight = ox + o.w * 0.42;
+      const oBottom = o.type === 'bird' ? o.y - 0.25 : 0;
+      const oTop = o.type === 'bird' ? o.y + 0.28 : o.h * 0.9;
+      if (dinoRight > oLeft && dinoLeft < oRight && dinoTop > oBottom && dinoBottom < oTop) {
+        gameOver();
+        break;
+      }
+    }
+
+    for (let i = crystals.length - 1; i >= 0; i--) {
+      const c = crystals[i];
+      c.mesh.position.x -= speed * dt;
+      c.phase += dt * 4;
+      c.mesh.rotation.y += dt * 2.5;
+      c.mesh.position.y = c.y + Math.sin(c.phase) * 0.18;
+      if (c.mesh.position.x < -18) {
+        scene.remove(c.mesh);
+        crystals.splice(i, 1);
+        continue;
+      }
+      const dx = Math.abs(c.mesh.position.x - (DINO_X + 0.15));
+      const dy = Math.abs(c.mesh.position.y - (dinoState.y + dinoH * 0.5));
+      if (dx < 1.1 && dy < 1.25) {
+        score += 25;
+        emitBurst(c.mesh.position.x, c.mesh.position.y, 0, 14, 0x5ffce9, 4.0, 4.2);
+        tone(760, 0.12, 'sine', 0.045, 1140);
+        scene.remove(c.mesh);
+        crystals.splice(i, 1);
+      }
+    }
+  }
+
+  function resize() {
+    const rect = host.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    camera.aspect = rect.width / rect.height;
+    camera.updateProjectionMatrix();
+    renderer.setSize(rect.width, rect.height, false);
+    if (composer) composer.setSize(rect.width, rect.height);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  modelStatus.classList.add('hidden');
+
+  // Controls
+  function keyDown(e) {
+    if (['Space', 'ArrowUp', 'ArrowDown', 'KeyW', 'KeyS'].includes(e.code)) e.preventDefault();
+    if (e.repeat && ['Space', 'ArrowUp', 'KeyW', 'Escape', 'KeyP'].includes(e.code)) return;
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') jump();
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') setDuck(true);
+    if (e.code === 'Escape' || e.code === 'KeyP') {
+      if (state === 'running') pauseGame();
+      else if (state === 'paused') startGame();
+    }
+  }
+  function keyUp(e) { if (e.code === 'ArrowDown' || e.code === 'KeyS') setDuck(false); }
+
+  window.addEventListener('keydown', keyDown, { passive: false });
+  window.addEventListener('keyup', keyUp);
+  $('gameFrame').addEventListener('pointerdown', e => {
+    if (e.target.closest('button')) return;
+    if (e.pointerType === 'touch' || e.button === 0) jump();
+  });
+  $('jumpBtn').addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+  $('duckBtn').addEventListener('pointerdown', e => { e.preventDefault(); setDuck(true); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('duckBtn').addEventListener(ev, () => setDuck(false)));
+  startBtn.addEventListener('click', startGame);
+  $('pauseBtn').addEventListener('click', () => { if (state === 'running') pauseGame(); else if (state === 'paused') startGame(); });
+  $('soundBtn').addEventListener('click', () => {
+    soundOn = !soundOn;
+    $('soundBtn').textContent = soundOn ? '♫' : '♪';
+    $('soundBtn').style.color = soundOn ? '#baf46c' : '#e6edf7';
+    if (soundOn) tone(660, 0.08, 'triangle');
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'running') pauseGame(); });
+  window.addEventListener('blur', () => { if (state === 'running') pauseGame(); });
+
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min((now - lastTime) / 1000 || 0, 0.04);
+    lastTime = now;
+    updateGame(dt, now * 0.001);
+    if (composer) composer.render();
+    else renderer.render(scene, camera);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
